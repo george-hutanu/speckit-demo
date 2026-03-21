@@ -85,6 +85,139 @@ npm test
 
 Tasks are stored in `~/.taskr/tasks.json`. Override with `TASKR_DATA_DIR=/custom/path taskr list`.
 
+## Example Flows: How This Repo Was Built
+
+Every file in this repo was produced by the spec-kit workflow. Here's what each step looked like in Claude Code, with real inputs and outputs from this project.
+
+### Flow 1: From idea to spec (constitution → specify → clarify)
+
+```
+You:  /speckit.constitution
+      I'm building a Node.js CLI task manager. Principles: CLI-first,
+      simplicity, zero runtime dependencies, test discipline, explicit over implicit.
+
+Claude: ✅ Constitution written to .specify/memory/constitution.md
+        Version 1.0.0 — 5 principles ratified.
+```
+
+The constitution becomes the "ground rules" every future command checks against. See [constitution.md](/.specify/memory/constitution.md).
+
+```
+You:  /speckit.specify Build a CLI task manager with add, list, complete,
+      and delete commands with persistent JSON storage
+
+Claude: ✅ Created branch 001-task-manager-cli
+        ✅ Spec written to specs/001-task-manager-cli/spec.md
+        — 4 user stories (P1-P4), 11 functional requirements, 5 success criteria
+        — Quality checklist: 16/16 items pass
+```
+
+The spec describes **what** and **why** — no tech details. See [spec.md](/specs/001-task-manager-cli/spec.md).
+
+```
+You:  /speckit.clarify
+
+Claude: Scanning spec for ambiguities...
+        Q1: What is the max task storage size? → 10,000 tasks
+        Q2: Corrupted data file behavior? → Print error to stderr, exit 1, user decides
+        ✅ Spec updated with 2 clarifications
+```
+
+Clarify asks up to 5 targeted questions about things that would change architecture or testing. See the `## Clarifications` section in [spec.md](/specs/001-task-manager-cli/spec.md).
+
+### Flow 2: From spec to plan (plan → checklist)
+
+```
+You:  /speckit.plan I am building with Node.js, ESM, zero dependencies
+
+Claude: ✅ Phase 0 — Research: 5 technology decisions documented
+        ✅ Phase 1 — Design: data model, CLI contract, quickstart scenarios
+        ✅ Constitution check: all 5 principles PASS
+        Generated:
+        — specs/001-task-manager-cli/plan.md
+        — specs/001-task-manager-cli/research.md
+        — specs/001-task-manager-cli/data-model.md
+        — specs/001-task-manager-cli/contracts/cli-contract.md
+        — specs/001-task-manager-cli/quickstart.md
+```
+
+The plan turns the spec into concrete architecture. See [plan.md](/specs/001-task-manager-cli/plan.md) for the technical plan, [research.md](/specs/001-task-manager-cli/research.md) for decision rationale, and [data-model.md](/specs/001-task-manager-cli/data-model.md) for entity definitions.
+
+```
+You:  /speckit.checklist CLI requirements quality
+
+Claude: Q1: Focus areas? → CLI behavior, data persistence, error handling
+        Q2: Depth? → Standard
+        ✅ Generated specs/001-task-manager-cli/checklists/cli.md
+        — 22 items, 21 pass, 1 minor gap (no character limit for descriptions)
+```
+
+Checklists are "unit tests for requirements" — they check if the spec itself is well-written, not if the code works. See [cli.md](/specs/001-task-manager-cli/checklists/cli.md).
+
+### Flow 3: From plan to code (tasks → analyze → implement)
+
+```
+You:  /speckit.tasks
+
+Claude: ✅ Generated specs/001-task-manager-cli/tasks.md
+        — 21 tasks across 7 phases
+        — Organized by user story (US1-US4)
+        — MVP scope: phases 1-3 (12 tasks)
+        — Parallel opportunities identified
+```
+
+Tasks are organized by user story so each can be built and tested independently. See [tasks.md](/specs/001-task-manager-cli/tasks.md).
+
+```
+You:  /speckit.analyze
+
+Claude: Cross-artifact analysis: spec.md ↔ plan.md ↔ tasks.md
+        — 11 requirements, 21 tasks, 100% coverage
+        — 0 critical issues, 1 medium (edge case wording mismatch → fixed)
+        — 0 unmapped tasks, 0 duplications
+        ✅ Safe to proceed to implementation
+```
+
+Analyze is a read-only consistency check. It catches things like requirements with no tasks, contradictory wording, or terminology drift.
+
+```
+You:  /speckit.implement
+
+Claude: Phase 1: Setup ✅ (package.json, directories, .gitignore)
+        Phase 2: Foundation ✅ (store.js, format.js, help.js, bin/taskr.js)
+        Phase 3: US1 — Add & List ✅ (add.js, list.js, tests)
+        Phase 4: US2 — Complete ✅ (complete.js, tests)
+        Phase 5: US3 — Delete ✅ (delete.js, tests)
+        Phase 6: US4 — JSON Output ✅ (--json flag, tests)
+        Phase 7: Polish ✅ (executable, full test run, quickstart validation)
+        — 25/25 tests pass in ~500ms
+        — All 21 tasks marked [x] in tasks.md
+```
+
+### Flow 4: Tasks to GitHub Issues (taskstoissues)
+
+```
+You:  /speckit.taskstoissues
+
+Claude: Reading tasks.md... 21 tasks found
+        Remote: github.com/george-hutanu/speckit-demo ✅
+        Creating issues... 21/21 created
+        All completed → closing issues
+```
+
+Each task becomes a GitHub Issue with phase, story label, and status. See the [closed issues](https://github.com/george-hutanu/speckit-demo/issues?q=is%3Aissue+is%3Aclosed).
+
+### When to use which command
+
+| Situation | Commands to run |
+|-----------|----------------|
+| Starting a brand new project | `constitution` → `specify` → `plan` → `tasks` → `implement` |
+| Adding a feature to an existing project | `specify` → `clarify` → `plan` → `tasks` → `implement` |
+| Quick feature, skip the ceremony | `specify` → `plan` → `implement` |
+| Full rigor (team project, complex feature) | All 9 commands in order |
+| Just want to validate your spec | `specify` → `clarify` → `checklist` → `analyze` |
+| Hand off tasks to a team | `specify` → `plan` → `tasks` → `taskstoissues` |
+
 ## Try Spec Kit on Your Own Project
 
 ```bash
