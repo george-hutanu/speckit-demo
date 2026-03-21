@@ -1,0 +1,4 @@
+node_modules/
+.taskr/
+.DS_Store
+*.log

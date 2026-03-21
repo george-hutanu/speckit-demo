@@ -1,0 +1,17 @@
+{
+  "name": "taskr",
+  "version": "1.0.0",
+  "description": "A simple CLI task manager",
+  "type": "module",
+  "bin": {
+    "taskr": "./bin/taskr.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": ["cli", "task", "todo", "manager"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

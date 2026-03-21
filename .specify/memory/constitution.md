@@ -1,50 +1,53 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: 0.0.0 → 1.0.0
+- Added principles: CLI-First, Simplicity, Test Discipline, Zero Dependencies, Explicit Over Implicit
+- Added sections: Technology Constraints, Development Workflow
+- Templates requiring updates: ✅ spec-template.md (no changes needed) | ✅ plan-template.md (no changes needed) | ✅ tasks-template.md (no changes needed)
+- Follow-up TODOs: None
+-->
+
+# Taskr Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. CLI-First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every feature MUST be accessible through the command-line interface. Commands MUST follow POSIX conventions: arguments for required inputs, flags for optional modifiers. Output MUST default to human-readable text and support `--json` for machine-readable output. Errors MUST go to stderr with a non-zero exit code.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Simplicity
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+YAGNI is law. No feature, abstraction, or dependency is added unless it directly serves a current user need. Files MUST be kept small and single-purpose. Configuration MUST use sensible defaults that work out of the box with zero setup.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Test Discipline
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+All public-facing commands MUST have corresponding tests. Tests MUST be fast (< 2s per suite) and deterministic. Integration tests MUST use temporary directories to avoid polluting the user's filesystem. Test coverage is a guide, not a gate — meaningful tests over percentage targets.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Zero External Dependencies at Runtime
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The CLI MUST run with only Node.js built-in modules and the standard library. Dev dependencies (testing, linting) are allowed. This ensures the tool is portable, fast to install, and has no supply-chain risk.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Explicit Over Implicit
+
+Data formats MUST be documented. File storage locations MUST be predictable and user-configurable. Every command MUST have `--help` output. No magic — if the tool does something, the user should be able to predict it.
+
+## Technology Constraints
+
+- Runtime: Node.js 18+ (LTS)
+- Language: JavaScript (ESM modules)
+- Storage: Local JSON file (`~/.taskr/tasks.json` by default, overridable via `TASKR_DATA_DIR` env var)
+- Package manager: npm
+- No compile step required
+
+## Development Workflow
+
+- All changes MUST be tested before merging
+- Commit messages MUST follow conventional commits format
+- The main branch MUST always be in a working state
+- Features are developed on feature branches and merged via PR
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the highest authority for project decisions. Any deviation MUST be documented with rationale in the relevant PR. Amendments require updating this document, incrementing the version, and updating dependent templates if affected.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-03-22 | **Last Amended**: 2026-03-22
