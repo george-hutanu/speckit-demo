@@ -8,19 +8,21 @@ This repo contains **taskr**, a zero-dependency Node.js CLI task manager, built 
 
 Spec Kit flips the typical coding workflow: instead of jumping straight into code, you write structured specifications first, then let your AI agent generate the implementation from them.
 
-It installs as slash commands in Claude Code (or 20+ other AI agents) and guides you through:
+As of spec-kit v0.8.x, it installs as **Skills** (kebab-case `/speckit-X`) in Claude Code (or 30+ other AI agents) and guides you through:
 
 ```
-/speckit.constitution  →  establish project principles
-/speckit.specify       →  describe what you want → structured spec
-/speckit.clarify       →  resolve ambiguities in the spec
-/speckit.plan          →  generate technical implementation plan
-/speckit.checklist     →  validate requirements quality
-/speckit.tasks         →  break plan into actionable tasks
-/speckit.analyze       →  cross-artifact consistency check
-/speckit.implement     →  execute the implementation
-/speckit.taskstoissues →  convert tasks to GitHub Issues
+/speckit-constitution  →  establish project principles
+/speckit-specify       →  describe what you want → structured spec
+/speckit-clarify       →  resolve ambiguities in the spec
+/speckit-plan          →  generate technical implementation plan
+/speckit-checklist     →  validate requirements quality (or security, perf, a11y, …)
+/speckit-tasks         →  break plan into actionable tasks
+/speckit-analyze       →  cross-artifact consistency check
+/speckit-implement     →  execute the implementation
+/speckit-taskstoissues →  convert tasks to GitHub Issues
 ```
+
+> Pre-0.8 used dot-named slash commands (`/speckit.X`). The legacy form is being removed in v0.10.
 
 ## Repo Structure
 
@@ -40,23 +42,30 @@ speckit-demo/
 │   ├── store.test.js                     # Unit tests for data store
 │   ├── format.test.js                    # Unit tests for formatter
 │   └── commands.test.js                  # Integration tests (CLI end-to-end)
-├── specs/001-task-manager-cli/           # ← All spec-kit artifacts live here
-│   ├── spec.md                           # Feature specification (4 user stories, 11 requirements)
-│   ├── plan.md                           # Technical implementation plan
-│   ├── research.md                       # Technology decisions & rationale
-│   ├── data-model.md                     # Entity definitions & state transitions
-│   ├── tasks.md                          # 21 tasks across 7 phases (all completed)
-│   ├── quickstart.md                     # Usage examples & test scenarios
-│   ├── contracts/cli-contract.md         # CLI input/output contract
-│   └── checklists/
-│       ├── requirements.md               # Spec quality validation
-│       └── cli.md                        # CLI requirements quality checklist
+├── specs/
+│   ├── 001-task-manager-cli/             # Feature 1 — implemented
+│   │   ├── spec.md                       # 4 user stories, 11 requirements
+│   │   ├── plan.md / research.md / data-model.md / quickstart.md
+│   │   ├── tasks.md                      # 21 tasks across 7 phases (done)
+│   │   ├── contracts/cli-contract.md
+│   │   └── checklists/{requirements,cli}.md
+│   └── 002-task-priorities/              # Feature 2 — spec only, pending impl
+│       ├── spec.md / plan.md / research.md / data-model.md / quickstart.md
+│       ├── tasks.md                      # 15 tasks
+│       ├── contracts/cli-contract.md
+│       └── checklists/{requirements,security}.md   # ← security checklist via /speckit-checklist
+├── presets/deerflow/                     # Local spec-kit preset
+│   ├── preset.yml                        # append strategy on speckit.plan
+│   └── commands/speckit.plan.md          # Phase 0 addendum (DeerFlow research)
 ├── .specify/
 │   ├── memory/constitution.md            # Project principles (5 rules)
-│   ├── templates/                        # Spec-kit templates
-│   └── scripts/                          # Spec-kit automation scripts
-├── .claude/commands/                     # Slash commands for Claude Code
-│   └── speckit.*.md                      # 9 commands
+│   ├── extensions.yml                    # `deerflow` before_plan hook
+│   ├── templates/  scripts/  workflows/  integrations/  presets/
+│   └── init-options.json                 # speckit_version pin (currently 0.8.14.dev0)
+├── .claude/
+│   ├── skills/speckit-*/SKILL.md         # 9 spec-kit skills (kebab-case)
+│   └── commands/deerflow.research.md     # Custom DeerFlow research command
+├── .github/workflows/ci.yml              # CI on Node 18/20/22
 └── package.json
 ```
 
@@ -88,6 +97,8 @@ Tasks are stored in `~/.taskr/tasks.json`. Override with `TASKR_DATA_DIR=/custom
 ## Example Flows: How This Repo Was Built
 
 Every file in this repo was produced by the spec-kit workflow. Here's what each step looked like in Claude Code, with real inputs and outputs from this project.
+
+> The transcripts below use the historical dot-notation slash commands (`/speckit.X`) from spec-kit v0.3. Today you'd type the kebab-case equivalents (`/speckit-X`); behavior is identical.
 
 ### Flow 1: From idea to spec (constitution → specify → clarify)
 
