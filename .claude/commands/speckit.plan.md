@@ -102,6 +102,11 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ### Phase 0: Outline & Research
 
+0. **Check for DeerFlow deep research**: Look for `deep-research.md` in SPECS_DIR.
+   - If it exists, read it and use its findings as the **primary input** for research decisions below. DeerFlow research includes sourced recommendations, alternatives analysis, and risk assessments from multi-source web research.
+   - Validate DeerFlow findings against the feature spec and constitution — flag any contradictions.
+   - If it does not exist, proceed with standard research (steps 1-3 below).
+
 1. **Extract unknowns from Technical Context** above:
    - For each NEEDS CLARIFICATION → research task
    - For each dependency → best practices task
@@ -115,11 +120,13 @@ You **MUST** consider the user input before proceeding (if not empty).
    For each technology choice:
      Task: "Find best practices for {tech} in {domain}"
    ```
+   If `deep-research.md` exists, skip research for topics already covered there. Only research topics that DeerFlow did not address.
 
 3. **Consolidate findings** in `research.md` using format:
    - Decision: [what was chosen]
    - Rationale: [why chosen]
    - Alternatives considered: [what else evaluated]
+   - Source: [DeerFlow deep research | agent research | spec default]
 
 **Output**: research.md with all NEEDS CLARIFICATION resolved
 

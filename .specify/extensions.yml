@@ -1,0 +1,7 @@
+hooks:
+  before_plan:
+    - extension: deerflow
+      command: deerflow.research
+      description: Run deep multi-source research via DeerFlow AI agent platform before generating the technical plan.
+      optional: true
+      prompt: "Run DeerFlow deep research? Requires a running DeerFlow instance at $DEERFLOW_URL (default: http://localhost:2026)."
