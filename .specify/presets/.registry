@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "deerflow": {
+      "version": "0.1.0",
+      "source": "local",
+      "manifest_hash": "sha256:22687bb6341652b19762a2ff2111b0b9799736047ea9d6ba084294496fc2155f",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.plan"
+        ]
+      },
+      "registered_skills": [
+        "speckit-plan"
+      ],
+      "installed_at": "2026-05-24T19:30:14.541224+00:00"
+    }
+  }
+}

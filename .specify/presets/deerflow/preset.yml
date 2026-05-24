@@ -1,0 +1,26 @@
+schema_version: "1.0"
+
+preset:
+  id: "deerflow"
+  name: "DeerFlow Deep Research"
+  version: "0.1.0"
+  description: "Teach the plan skill to consume DeerFlow's deep-research.md as primary input for Phase 0 research."
+  author: "speckit-demo"
+  repository: "https://github.com/george-hutanu/speckit-demo"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=0.8.0"
+
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.plan"
+      file: "commands/speckit.plan.md"
+      description: "Append DeerFlow-aware Phase 0 guidance to the plan skill"
+      strategy: "append"
+
+tags:
+  - "research"
+  - "deerflow"
+  - "planning"

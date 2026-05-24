@@ -1,15 +1,16 @@
 ---
-name: "speckit-plan"
-description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
-argument-hint: "Optional guidance for the planning phase"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+name: speckit-plan
+description: Execute the implementation planning workflow using the plan template
+  to generate design artifacts.
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/plan.md"
+  author: github-spec-kit
+  source: preset:deerflow
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Plan Skill
 
 ## User Input
 
@@ -150,3 +151,29 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 - Use absolute paths for filesystem operations; use project-relative paths for references in documentation and agent context files
 - ERROR on gate failures or unresolved clarifications
+
+
+
+## DeerFlow Phase 0 Addendum
+
+If the `before_plan` hook produced a `deep-research.md` file in SPECS_DIR
+(written by the DeerFlow research command), treat it as the **primary
+input** for Phase 0 research instead of dispatching ad-hoc research
+agents. DeerFlow already returns sourced recommendations, alternatives,
+and risk assessments from multi-source web research.
+
+Specifically, when `deep-research.md` exists:
+
+1. Read it before any of the Phase 0 steps above.
+2. Use its findings to populate `research.md`. For each Decision, copy
+   over the Rationale and Alternatives Considered verbatim, and add a
+   `Source: DeerFlow deep research` line so the provenance is obvious in
+   review.
+3. Only spawn additional research agents for topics DeerFlow did **not**
+   cover, or to validate findings that conflict with the spec or
+   constitution.
+4. If DeerFlow findings contradict the spec or constitution, surface the
+   conflict in the plan and stop — do not silently pick a side.
+
+If `deep-research.md` is absent, proceed with the standard Phase 0 flow
+unchanged.
