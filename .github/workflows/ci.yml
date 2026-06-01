@@ -69,3 +69,26 @@ jobs:
       - name: Check for newer spec-kit release (informational)
         continue-on-error: true
         run: specify self check
+
+  # DocGuard CDD check — ADVISORY. Reports the doc↔code traceability score on
+  # every PR without blocking it. Full ALCOA+ compliance (requirement traceability
+  # matrices, etc.) is an ongoing practice, not a per-PR gate; flip continue-on-error
+  # to false once the team commits to a passing score.
+  docs-cdd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # DocGuard reads git history for the "Enduring" attribute
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Run DocGuard guard (advisory)
+        continue-on-error: true
+        run: npx --yes docguard-cli@0.24.0 guard
+
+      - name: Report DocGuard CDD score (advisory)
+        continue-on-error: true
+        run: npx --yes docguard-cli@0.24.0 score

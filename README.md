@@ -67,7 +67,8 @@ speckit-demo/
 │   ├── commands/deerflow.research.md     # Custom DeerFlow research command
 │   ├── settings.json                     # PreToolUse hook: gate `git commit`
 │   └── hooks/pre-commit-check.sh         # Runs `npm test && npm run lint`
-├── .github/workflows/ci.yml              # CI on Node 18/20/22 + spec-kit drift guard
+├── .github/workflows/ci.yml              # CI on Node 18/20/22 + spec-kit drift + DocGuard
+├── docs-canonical/  docs-implementation/ # DocGuard CDD docs (validated against code)
 └── package.json
 ```
 
@@ -113,7 +114,7 @@ Claude: ✅ Constitution written to .specify/memory/constitution.md
         Version 1.0.0 — 5 principles ratified.
 ```
 
-The constitution becomes the "ground rules" every future command checks against. See [constitution.md](/.specify/memory/constitution.md).
+The constitution becomes the "ground rules" every future command checks against. See [constitution.md](.specify/memory/constitution.md).
 
 ```
 You:  /speckit.specify Build a CLI task manager with add, list, complete,
@@ -125,7 +126,7 @@ Claude: ✅ Created branch 001-task-manager-cli
         — Quality checklist: 16/16 items pass
 ```
 
-The spec describes **what** and **why** — no tech details. See [spec.md](/specs/001-task-manager-cli/spec.md).
+The spec describes **what** and **why** — no tech details. See [spec.md](specs/001-task-manager-cli/spec.md).
 
 ```
 You:  /speckit.clarify
@@ -136,7 +137,7 @@ Claude: Scanning spec for ambiguities...
         ✅ Spec updated with 2 clarifications
 ```
 
-Clarify asks up to 5 targeted questions about things that would change architecture or testing. See the `## Clarifications` section in [spec.md](/specs/001-task-manager-cli/spec.md).
+Clarify asks up to 5 targeted questions about things that would change architecture or testing. See the `## Clarifications` section in [spec.md](specs/001-task-manager-cli/spec.md).
 
 ### Flow 2: From spec to plan (plan → checklist)
 
@@ -154,7 +155,7 @@ Claude: ✅ Phase 0 — Research: 5 technology decisions documented
         — specs/001-task-manager-cli/quickstart.md
 ```
 
-The plan turns the spec into concrete architecture. See [plan.md](/specs/001-task-manager-cli/plan.md) for the technical plan, [research.md](/specs/001-task-manager-cli/research.md) for decision rationale, and [data-model.md](/specs/001-task-manager-cli/data-model.md) for entity definitions.
+The plan turns the spec into concrete architecture. See [plan.md](specs/001-task-manager-cli/plan.md) for the technical plan, [research.md](specs/001-task-manager-cli/research.md) for decision rationale, and [data-model.md](specs/001-task-manager-cli/data-model.md) for entity definitions.
 
 ```
 You:  /speckit.checklist CLI requirements quality
@@ -165,7 +166,7 @@ Claude: Q1: Focus areas? → CLI behavior, data persistence, error handling
         — 22 items, 21 pass, 1 minor gap (no character limit for descriptions)
 ```
 
-Checklists are "unit tests for requirements" — they check if the spec itself is well-written, not if the code works. See [cli.md](/specs/001-task-manager-cli/checklists/cli.md).
+Checklists are "unit tests for requirements" — they check if the spec itself is well-written, not if the code works. See [cli.md](specs/001-task-manager-cli/checklists/cli.md).
 
 ### Flow 3: From plan to code (tasks → analyze → implement)
 
@@ -179,7 +180,7 @@ Claude: ✅ Generated specs/001-task-manager-cli/tasks.md
         — Parallel opportunities identified
 ```
 
-Tasks are organized by user story so each can be built and tested independently. See [tasks.md](/specs/001-task-manager-cli/tasks.md).
+Tasks are organized by user story so each can be built and tested independently. See [tasks.md](specs/001-task-manager-cli/tasks.md).
 
 ```
 You:  /speckit.analyze
@@ -287,16 +288,31 @@ the version pin disagrees across spec-kit metadata, and `specify self check` rep
 upstream releases. (Also: the real CLI only ships from `git+…/github/spec-kit.git` —
 the `specify-cli` package on PyPI is unrelated. Don't `pip install` it.)
 
-### Two layers of automated guardrails
+### Automated guardrails
 
 | Layer | File | Fires | Enforces |
 | --- | --- | --- | --- |
 | spec-kit hook | `.specify/extensions.yml` (`after_tasks`) | after `/speckit-tasks` | auto-runs `/speckit-analyze` (artifact consistency) |
+| git extension | `.specify/extensions/git/` + `extensions.yml` | across the SDD lifecycle | auto-creates feature branches and auto-commits after each command |
 | Claude Code hook | `.claude/settings.json` + `.claude/hooks/` | before any `git commit` | runs `npm test && npm run lint`, blocks on failure |
 
 The split is deliberate: spec-kit hooks dispatch **slash-commands** only, so shell
 gates (tests, lint) live in the Claude Code hook layer. Adapting the commit gate to
 another stack is a one-line change — see the `CHECK_CMD` marker in the hook script.
+These compose: a git auto-commit still runs through the Claude Code lint/test gate first.
+
+### DocGuard — doc↔code traceability (advisory)
+
+[DocGuard](https://github.com/raccioly/docguard) enforces Canonical-Driven Development:
+the canonical docs in `docs-canonical/` + `docs-implementation/` are validated against the
+real code. Run it locally with `npx docguard-cli guard` (also `score` / `trace`); CI runs
+it **advisory** (non-blocking) in the `docs-cdd` job. Current baseline: **42/100 (D)** —
+full ALCOA+ compliance (requirement-traceability matrices) is an ongoing practice, not a
+per-PR gate.
+
+> **Heads-up (v0.24.0):** `docguard generate --write` can crash if `docs-implementation/`
+> doesn't exist yet — `mkdir -p docs-implementation` first. DocGuard is an optional
+> third-party tool (`npm i -g docguard-cli`); it adds **no** runtime dependencies to `taskr`.
 
 ## What This Demo Proves
 
