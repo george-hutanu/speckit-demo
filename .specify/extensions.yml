@@ -5,3 +5,24 @@ hooks:
       description: Run deep multi-source research via DeerFlow AI agent platform before generating the technical plan.
       optional: true
       prompt: "Run DeerFlow deep research? Requires a running DeerFlow instance at $DEERFLOW_URL (default: http://localhost:2026)."
+
+  # Post-execution hook (spec-kit >= 0.8.15 directive dispatch).
+  #
+  # The /speckit-tasks skill reads the `hooks.after_tasks` key when it finishes
+  # and dispatches the hook below. This automates the documented workflow order
+  # (tasks -> analyze -> implement, see CLAUDE.md) so the consistency gate is
+  # never silently skipped before implementation begins.
+  #
+  # NOTE: spec-kit hooks dispatch *slash commands only* (the agent runs them);
+  # the command's dots become hyphens, so `speckit.analyze` -> `/speckit-analyze`.
+  # Shell gates like `npm test` cannot live here -- those belong in the Claude
+  # Code hook layer (see .claude/settings.json), which can execute shell.
+  #
+  #   optional: false -> automatic EXECUTE_COMMAND directive (agent just runs it)
+  #   optional: true  -> agent offers it to the user first (like before_plan above)
+  after_tasks:
+    - extension: speckit
+      command: speckit.analyze
+      description: Cross-artifact consistency check across spec.md, plan.md, and tasks.md before implementation.
+      optional: false
+      prompt: "Run /speckit-analyze to confirm spec, plan, and tasks are consistent before implementing."

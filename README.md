@@ -59,13 +59,15 @@ speckit-demo/
 │   └── commands/speckit.plan.md          # Phase 0 addendum (DeerFlow research)
 ├── .specify/
 │   ├── memory/constitution.md            # Project principles (5 rules)
-│   ├── extensions.yml                    # `deerflow` before_plan hook
+│   ├── extensions.yml                    # `deerflow` before_plan + `after_tasks` → analyze hooks
 │   ├── templates/  scripts/  workflows/  integrations/  presets/
-│   └── init-options.json                 # speckit_version pin (currently 0.8.14.dev0)
+│   └── init-options.json                 # speckit_version pin (currently 0.8.18)
 ├── .claude/
 │   ├── skills/speckit-*/SKILL.md         # 9 spec-kit skills (kebab-case)
-│   └── commands/deerflow.research.md     # Custom DeerFlow research command
-├── .github/workflows/ci.yml              # CI on Node 18/20/22
+│   ├── commands/deerflow.research.md     # Custom DeerFlow research command
+│   ├── settings.json                     # PreToolUse hook: gate `git commit`
+│   └── hooks/pre-commit-check.sh         # Runs `npm test && npm run lint`
+├── .github/workflows/ci.yml              # CI on Node 18/20/22 + spec-kit drift guard
 └── package.json
 ```
 
@@ -233,7 +235,7 @@ Each task becomes a GitHub Issue with phase, story label, and status. See the [c
 
 ```bash
 # Install spec-kit (requires Python 3.11+ and uv)
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.3.2
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.8.18
 
 # Initialize in your project
 cd your-project
@@ -250,6 +252,51 @@ specify init --here --ai claude
 # 8. /speckit.implement     — build it
 # 9. /speckit.taskstoissues — push tasks to GitHub Issues
 ```
+
+## Keeping spec-kit up to date
+
+This repo pins spec-kit **0.8.18** (`.specify/init-options.json` → `speckit_version`).
+Upgrading touches two things that must stay in lockstep: the **`specify` CLI** (a
+global `uv` tool) and the **committed templates/skills** in `.specify/` + `.claude/`.
+
+```bash
+# 1. See whether a newer release exists (read-only)
+specify self check
+
+# 2. Reinstall the CLI at a REAL release tag (never a `.dev` build — see below)
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.8.18 --force
+
+# 3. Refresh this project's templates/skills with diff-aware handling
+specify integration upgrade claude          # add --force to overwrite local edits
+```
+
+**Gotcha — presets are stripped by `integration upgrade`.** The `deerflow` preset
+*appends* a Phase 0 addendum to the plan skill, so the upgrade flags that file as
+"modified" and (with `--force`) overwrites it with the stock skill. Re-apply the
+preset afterwards so the addendum re-composes onto the new skill:
+
+```bash
+specify preset remove deerflow
+specify preset add --dev presets/deerflow
+```
+
+**Gotcha — pin to a tagged release, not a `.dev` build.** This repo was briefly
+seeded from `0.8.14.dev0` while the installed CLI was an unrelated `0.3.2` — silent
+drift. Two guards now prevent a repeat: the `speckit-version` CI job hard-fails if
+the version pin disagrees across spec-kit metadata, and `specify self check` reports
+upstream releases. (Also: the real CLI only ships from `git+…/github/spec-kit.git` —
+the `specify-cli` package on PyPI is unrelated. Don't `pip install` it.)
+
+### Two layers of automated guardrails
+
+| Layer | File | Fires | Enforces |
+| --- | --- | --- | --- |
+| spec-kit hook | `.specify/extensions.yml` (`after_tasks`) | after `/speckit-tasks` | auto-runs `/speckit-analyze` (artifact consistency) |
+| Claude Code hook | `.claude/settings.json` + `.claude/hooks/` | before any `git commit` | runs `npm test && npm run lint`, blocks on failure |
+
+The split is deliberate: spec-kit hooks dispatch **slash-commands** only, so shell
+gates (tests, lint) live in the Claude Code hook layer. Adapting the commit gate to
+another stack is a one-line change — see the `CHECK_CMD` marker in the hook script.
 
 ## What This Demo Proves
 
