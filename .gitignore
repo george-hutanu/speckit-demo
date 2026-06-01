@@ -5,5 +5,5 @@ node_modules/
 *.log
 .idea/
 
-# spec-kit catalog cache (machine-local, refetched on demand)
-.specify/extensions/.cache/
+# spec-kit catalog caches (machine-local, refetched on demand)
+.specify/**/.cache/
