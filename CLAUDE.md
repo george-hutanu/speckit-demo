@@ -53,6 +53,12 @@ Specs live under `specs/<NNN-feature-slug>/`. The standard order is:
 /speckit-checklist    → /speckit-tasks   → /speckit-analyze → /speckit-implement
 ```
 
+After (or during) implementation, `/speckit-converge` diffs the codebase against the feature's spec/plan/tasks and appends any unbuilt work to `tasks.md` — use it to close gaps instead of hand-auditing.
+
+For bug reports, use the bug-triage cycle instead of the full SDD cycle: `/speckit-bug-assess` (triage against codebase) → `/speckit-bug-fix` (apply recorded remediation) → `/speckit-bug-test` (verify). Per-bug reports live under `.specify/bugs/<slug>/`.
+
+`/speckit-agent-context-update` refreshes the managed `<!-- SPECKIT START/END -->` block at the bottom of this file (requires `python3` with PyYAML on PATH; skips gracefully otherwise).
+
 The `deerflow` extension fires `before_plan` and (when a DeerFlow instance is running at `$DEERFLOW_URL`) populates `deep-research.md` in the feature's `SPECS_DIR`. The `deerflow` preset teaches `/speckit-plan` to use that file as primary input for Phase 0 — don't re-research what DeerFlow already covered.
 
 <!-- MANUAL ADDITIONS END -->

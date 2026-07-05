@@ -8,7 +8,7 @@ This repo contains **taskr**, a zero-dependency Node.js CLI task manager, built 
 
 Spec Kit flips the typical coding workflow: instead of jumping straight into code, you write structured specifications first, then let your AI agent generate the implementation from them.
 
-As of spec-kit v0.8.x, it installs as **Skills** (kebab-case `/speckit-X`) in Claude Code (or 30+ other AI agents) and guides you through:
+Since spec-kit v0.8 it installs as **Skills** (kebab-case `/speckit-X`) in Claude Code (or 30+ other AI agents) and guides you through:
 
 ```
 /speckit-constitution  →  establish project principles
@@ -19,10 +19,26 @@ As of spec-kit v0.8.x, it installs as **Skills** (kebab-case `/speckit-X`) in Cl
 /speckit-tasks         →  break plan into actionable tasks
 /speckit-analyze       →  cross-artifact consistency check
 /speckit-implement     →  execute the implementation
+/speckit-converge      →  diff codebase vs spec/plan/tasks, append unbuilt work   (new in 0.11)
 /speckit-taskstoissues →  convert tasks to GitHub Issues
 ```
 
-> Pre-0.8 used dot-named slash commands (`/speckit.X`). The legacy form is being removed in v0.10.
+> Pre-0.8 used dot-named slash commands (`/speckit.X`). The legacy form was removed in v0.10.
+
+On top of the core cycle, this repo installs two official extensions (see
+[Automated guardrails](#automated-guardrails)):
+
+```
+/speckit-bug-assess           →  triage a bug report against the codebase   (bug extension)
+/speckit-bug-fix              →  apply the recorded remediation
+/speckit-bug-test             →  verify the fix, record the report
+/speckit-agent-context-update →  refresh the managed section in CLAUDE.md   (agent-context extension)
+```
+
+These three bug skills are the project-side face of spec-kit 0.12's
+label-driven agentic workflows: upstream wires them to GitHub issue labels
+(`bug-assess` → assessment comment, etc.); locally you invoke them directly.
+Per-bug reports land under `.specify/bugs/<slug>/`.
 
 ## Repo Structure
 
@@ -60,10 +76,11 @@ speckit-demo/
 ├── .specify/
 │   ├── memory/constitution.md            # Project principles (5 rules)
 │   ├── extensions.yml                    # `deerflow` before_plan + `after_tasks` → analyze hooks
+│   ├── extensions/{git,bug,agent-context}/  # Official spec-kit extensions (opt-in)
 │   ├── templates/  scripts/  workflows/  integrations/  presets/
-│   └── init-options.json                 # speckit_version pin (currently 0.8.18)
+│   └── init-options.json                 # speckit_version pin (currently 0.12.4)
 ├── .claude/
-│   ├── skills/speckit-*/SKILL.md         # 9 spec-kit skills (kebab-case)
+│   ├── skills/speckit-*/SKILL.md         # 19 spec-kit skills (10 core + 5 git + 3 bug + agent-context)
 │   ├── commands/deerflow.research.md     # Custom DeerFlow research command
 │   ├── settings.json                     # PreToolUse hook: gate `git commit`
 │   └── hooks/pre-commit-check.sh         # Runs `npm test && npm run lint`
@@ -228,7 +245,7 @@ Each task becomes a GitHub Issue with phase, story label, and status. See the [c
 | Starting a brand new project | `constitution` → `specify` → `plan` → `tasks` → `implement` |
 | Adding a feature to an existing project | `specify` → `clarify` → `plan` → `tasks` → `implement` |
 | Quick feature, skip the ceremony | `specify` → `plan` → `implement` |
-| Full rigor (team project, complex feature) | All 9 commands in order |
+| Full rigor (team project, complex feature) | All 10 commands in order |
 | Just want to validate your spec | `specify` → `clarify` → `checklist` → `analyze` |
 | Hand off tasks to a team | `specify` → `plan` → `tasks` → `taskstoissues` |
 
@@ -236,27 +253,28 @@ Each task becomes a GitHub Issue with phase, story label, and status. See the [c
 
 ```bash
 # Install spec-kit (requires Python 3.11+ and uv)
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.8.18
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.12.4
 
-# Initialize in your project
+# Initialize in your project (the --ai flag was replaced by --integration in v0.10)
 cd your-project
-specify init --here --ai claude
+specify init --here --integration claude
 
 # Open Claude Code and start the workflow
-# 1. /speckit.constitution  — set your project's ground rules
-# 2. /speckit.specify       — describe a feature in plain English
-# 3. /speckit.clarify       — answer a few targeted questions
-# 4. /speckit.plan          — get a technical plan with data models & contracts
-# 5. /speckit.checklist     — validate your requirements are solid
-# 6. /speckit.tasks         — get a task breakdown organized by user story
-# 7. /speckit.analyze       — check everything is consistent before building
-# 8. /speckit.implement     — build it
-# 9. /speckit.taskstoissues — push tasks to GitHub Issues
+# 1.  /speckit-constitution  — set your project's ground rules
+# 2.  /speckit-specify       — describe a feature in plain English
+# 3.  /speckit-clarify       — answer a few targeted questions
+# 4.  /speckit-plan          — get a technical plan with data models & contracts
+# 5.  /speckit-checklist     — validate your requirements are solid
+# 6.  /speckit-tasks         — get a task breakdown organized by user story
+# 7.  /speckit-analyze       — check everything is consistent before building
+# 8.  /speckit-implement     — build it
+# 9.  /speckit-converge      — diff code vs spec, append any unbuilt work
+# 10. /speckit-taskstoissues — push tasks to GitHub Issues
 ```
 
 ## Keeping spec-kit up to date
 
-This repo pins spec-kit **0.8.18** (`.specify/init-options.json` → `speckit_version`).
+This repo pins spec-kit **0.12.4** (`.specify/init-options.json` → `speckit_version`).
 Upgrading touches two things that must stay in lockstep: the **`specify` CLI** (a
 global `uv` tool) and the **committed templates/skills** in `.specify/` + `.claude/`.
 
@@ -265,7 +283,7 @@ global `uv` tool) and the **committed templates/skills** in `.specify/` + `.clau
 specify self check
 
 # 2. Reinstall the CLI at a REAL release tag (never a `.dev` build — see below)
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.8.18 --force
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.12.4 --force
 
 # 3. Refresh this project's templates/skills with diff-aware handling
 specify integration upgrade claude          # add --force to overwrite local edits
@@ -281,12 +299,19 @@ specify preset remove deerflow
 specify preset add --dev presets/deerflow
 ```
 
+After re-composing, eyeball the skill's frontmatter: as of 0.12.4 the composer can
+split a multi-line `description:` around the injected `argument-hint:` line, which
+breaks YAML parsing and degrades the skill's description in Claude Code. If
+`head -12 .claude/skills/speckit-plan/SKILL.md` shows an orphaned continuation line,
+rejoin the description by hand.
+
 **Gotcha — pin to a tagged release, not a `.dev` build.** This repo was briefly
 seeded from `0.8.14.dev0` while the installed CLI was an unrelated `0.3.2` — silent
 drift. Two guards now prevent a repeat: the `speckit-version` CI job hard-fails if
 the version pin disagrees across spec-kit metadata, and `specify self check` reports
-upstream releases. (Also: the real CLI only ships from `git+…/github/spec-kit.git` —
-the `specify-cli` package on PyPI is unrelated. Don't `pip install` it.)
+upstream releases. (Historical note: before v0.11.5 PyPI was not an official channel for
+`specify-cli` — spec-kit now publishes there officially, but this repo keeps installing
+from the git tag so the pin and the source are one and the same.)
 
 ### Automated guardrails
 
