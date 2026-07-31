@@ -42,7 +42,8 @@ The full constitution lives at `.specify/memory/constitution.md` (v1.0.0). Apply
 - Storage path: `~/.taskr/tasks.json` (override via `TASKR_DATA_DIR`). Never write outside this without an explicit flag.
 - Tests live in `tests/`, mirror `src/` layout, and use `node:test` + `node:assert`. Don't introduce Jest/Mocha/Vitest.
 - Lint: `npm run lint` must pass before commit. The full check is `npm test && npm run lint`.
-- Commit style: Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, ...).
+- Commit style: Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, ...), a single line only — no bodies, no trailers, no tool metadata or Claude mentions. Enforced by `.claude/hooks/commit-msg-policy.js`.
+- Commit cadence: commit each logical chunk as implementation progresses; don't batch everything into one commit at the end.
 
 ## Spec-kit workflow
 
@@ -52,6 +53,12 @@ Specs live under `specs/<NNN-feature-slug>/`. The standard order is:
 /speckit-constitution → /speckit-specify → /speckit-clarify → /speckit-plan
 /speckit-checklist    → /speckit-tasks   → /speckit-analyze → /speckit-implement
 ```
+
+For raw ideas that aren't ready for a spec, run the assess pipeline first: `/speckit-assess-intake` → `/speckit-assess-research` → `/speckit-assess-define` → `/speckit-assess-shape` → `/speckit-assess-decide`. A "go" verdict hands off to `/speckit-specify`; a "kill" closes the idea. Assessments live under `.specify/assessments/<slug>/`.
+
+Helper scripts are Python (`.specify/scripts/python/`, project `script: py`); the legacy bash copies remain only for the custom DeerFlow research script. The `constitution-sync` preset is installed, so `/speckit-constitution` also propagates amended guidance into the plan/spec/tasks templates and installed command files. Git auto-commit hooks use `commit_style: conventional` (`.specify/extensions/git/git-config.yml`) — the agent generates a Conventional Commit line from the diff instead of static "[Spec Kit]" messages.
+
+The `speckit` workflow (`specify workflow run speckit`) binds its review gates to inputs via `verdict_input` — pass `--input spec_verdict=approve` / `--input plan_verdict=approve` to pre-approve gates in non-interactive runs, or supply them on `specify workflow resume`.
 
 After (or during) implementation, `/speckit-converge` diffs the codebase against the feature's spec/plan/tasks and appends any unbuilt work to `tasks.md` — use it to close gaps instead of hand-auditing.
 
