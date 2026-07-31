@@ -35,6 +35,17 @@ case "$payload" in
   *) exit 0 ;;
 esac
 
+# --- Commit-message policy gate ------------------------------------------
+# Working agreement: commit messages are a single Conventional Commit line —
+# no bodies, no trailers, no tool metadata (Co-Authored-By, "Generated with",
+# Claude/Anthropic mentions, robot emoji). The policy lives in a standalone
+# node script (quoting a JS program inline in bash is unmaintainable); it
+# exits 2 with an actionable message when the commit violates the rule.
+if ! node "$(dirname "$0")/commit-msg-policy.js" <<<"$payload" >&2; then
+  echo "❌ Commit blocked by message policy: one-line Conventional Commit, no metadata, no tool mentions." >&2
+  exit 2
+fi
+
 echo "▶ Pre-commit gate: $CHECK_CMD" >&2
 if eval "$CHECK_CMD" >&2; then
   exit 0
