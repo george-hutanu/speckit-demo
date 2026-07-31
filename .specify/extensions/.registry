@@ -4,7 +4,7 @@
     "git": {
       "version": "1.0.0",
       "source": "local",
-      "manifest_hash": "sha256:9731aa8143a72fbebfdb440f155038ab42642517c2b2bdbbf67c8fdbe076ed79",
+      "manifest_hash": "sha256:89711dec9716473fba4afc54f7224bcb28ebd3c55fb5aaa30df854ab02b07a75",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -17,7 +17,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-06-01T11:16:13.646660+00:00"
+      "installed_at": "2026-07-31T19:54:43.735704+00:00"
     },
     "bug": {
       "version": "1.0.0",
@@ -33,7 +33,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-07-05T21:47:24.237044+00:00"
+      "installed_at": "2026-07-31T19:54:43.913709+00:00"
     },
     "agent-context": {
       "version": "1.0.0",
@@ -47,7 +47,25 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-07-05T21:47:24.363962+00:00"
+      "installed_at": "2026-07-31T19:54:44.135766+00:00"
+    },
+    "assess": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:6eba1ffbc264c7aa43e31b34303a8312ddad5b979772d2785c808179b402d9f2",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.assess.intake",
+          "speckit.assess.research",
+          "speckit.assess.define",
+          "speckit.assess.shape",
+          "speckit.assess.decide"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-07-31T19:54:47.348752+00:00"
     }
   }
 }
