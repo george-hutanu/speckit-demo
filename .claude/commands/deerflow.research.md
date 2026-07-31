@@ -18,7 +18,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Outline
 
-1. **Detect feature context**: Run `.specify/scripts/bash/setup-plan.sh --json` from repo root and parse JSON for FEATURE_SPEC, SPECS_DIR, BRANCH. If this fails, ask the user which feature spec to research.
+1. **Detect feature context**: Run `python3 .specify/scripts/python/setup_plan.py --json` from repo root and parse JSON for FEATURE_SPEC, SPECS_DIR, BRANCH. If this fails, ask the user which feature spec to research.
 
 2. **Load the feature spec**: Read FEATURE_SPEC (`spec.md`) and the constitution (`.specify/memory/constitution.md`).
 
